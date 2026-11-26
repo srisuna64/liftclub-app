@@ -81,9 +81,9 @@ export default function DashboardLayout({
           )}
 
           {/* ALWAYS VISIBLE LINKS */}
-          <a href="#" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
+          <Link href="/messages" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
             <MessageSquare size={18} /> Messages
-          </a>
+          </Link>
           <Link href="/profile" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
             <Settings size={18} /> Profile / Settings
           </Link>
