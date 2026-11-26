@@ -1,69 +1,139 @@
-import Image from "next/image";
+import { Suspense } from 'react';
+import { supabase } from '../lib/supabase';
+import SearchBar from '@/components/SearchBar';
+import Link from 'next/link';
+import { Star } from 'lucide-react';
+import DashboardLayout from '@/components/DashboardLayout';
 
-export default function Home() {
+async function TripsList({ from, to }: { from?: string; to?: string }) {
+  let query = supabase.from('trips').select(`
+  *,
+  profiles (
+    full_name,
+    avatar_url,
+    vehicle_make,
+    vehicle_model
+  )
+`);
+
+  if (from) query = query.ilike('origin_city', `%${from}%`);
+  if (to) query = query.ilike('destination_city', `%${to}%`);
+
+  const { data: trips, error } = await query;
+
+  if (error) return <div className="text-red-500">Error loading data: {error.message}</div>;
+  if (!trips || trips.length === 0) return <p className="text-gray-500">No trips found matching your search.</p>;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {trips.map((trip) => (
+        <div key={trip.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+          <div className="flex gap-4 mb-6">
+            <div className="flex flex-col items-center justify-between text-sm text-gray-500 py-1">
+              <span className="font-semibold text-black">06:30</span>
+              <div className="w-px h-full bg-gray-300 my-1"></div>
+              <span className="font-semibold text-black">11:00</span>
+            </div>
+            <div className="flex flex-col justify-between">
+              <div>
+                <h3 className="font-bold text-lg leading-tight">{trip.origin_city}</h3>
+                <p className="text-gray-500 text-sm">{trip.origin_station}</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-lg leading-tight">{trip.destination_city}</h3>
+                <p className="text-gray-500 text-sm">{trip.destination_station}</p>
+              </div>
+            </div>
+          </div>
+          <hr className="my-4 border-gray-100" />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              {trip.profiles?.avatar_url ? (
+  <img src={trip.profiles.avatar_url} alt="Driver" className="w-10 h-10 rounded-full object-cover" />
+) : (
+  <div className="w-10 h-10 bg-[#0a3622] text-white rounded-full flex items-center justify-center font-bold">
+    {trip.profiles?.full_name?.charAt(0) || 'D'}
+  </div>
+)}
+<div>
+  <p className="font-semibold text-sm">{trip.profiles?.full_name || 'Unknown Driver'}</p>
+  <div className="flex items-center text-xs text-gray-500 gap-1">
+    <Star size={12} className="text-yellow-500 fill-yellow-500" />
+    <span>4.9 · 86 trips</span>
+  </div>
+</div>
+            </div>
+            <span className="text-xs text-gray-500">
+  {trip.profiles?.vehicle_make} {trip.profiles?.vehicle_model}
+</span>
+          </div>
+          <div className="flex items-end justify-between mt-6">
+            <div>
+              <p className="text-2xl font-bold">R{trip.price_per_seat}</p>
+              <p className="text-xs text-gray-500">per seat</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="text-center">
+                <p className="text-lg font-semibold">{trip.seats_available}</p>
+                <p className="text-xs text-gray-500 leading-tight">seats<br/>left</p>
+              </div>
+              <Link href={`/trip/${trip.id}`} className="bg-[#0a3622] text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#144a31] transition inline-block">
+                View ride →
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      ))}
     </div>
+  );
+}
+
+async function SearchResultsSection({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; date?: string }> }) {
+  const { from, to } = await searchParams;
+  return (
+    <>
+      <div className="mb-6 flex justify-between items-end">
+        <h3 className="text-xl font-bold text-gray-900">
+          {from && to ? `Rides from ${from} to ${to}` : 'Popular rides from Gauteng'}
+        </h3>
+        <a href="#" className="text-[#0a3622] font-bold text-sm hover:underline">View all rides →</a>
+      </div>
+      <TripsList from={from} to={to} />
+    </>
+  );
+}
+
+// THIS IS THE PASSENGER VIEW THAT GETS PASSED INTO THE LAYOUT
+async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; date?: string }> }) {
+  return (
+    <>
+      <h2 className="text-3xl font-bold text-gray-900 mb-8">Good morning, Bright</h2>
+      
+      <div className="bg-[#0a3622] rounded-3xl p-8 mb-10 relative overflow-hidden shadow-lg">
+        <span className="bg-lime-400 text-[#0a3622] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+          Plan your next lift
+        </span>
+        <h3 className="text-white text-4xl font-bold mt-4 mb-2">Where are you headed?</h3>
+        <p className="text-gray-300 mb-8 text-sm">Verified long-distance rides across South Africa.</p>
+        <SearchBar />
+      </div>
+
+      <Suspense fallback={<p className="text-gray-500">Loading trips from database...</p>}>
+        <SearchResultsSection searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+// MAIN PAGE
+export default function Home({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; date?: string }> }) {
+  return (
+    <DashboardLayout 
+      passengerView={
+        <Suspense fallback={<div className="p-10">Loading dashboard...</div>}>
+          <PassengerView searchParams={searchParams} />
+        </Suspense>
+      } 
+    />
   );
 }
