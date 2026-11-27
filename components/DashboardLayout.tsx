@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Home as HomeIcon, Search, CalendarDays, MessageSquare, Settings, Compass, Star, Map } from 'lucide-react';
+import { Home as HomeIcon, Search, CalendarDays, MessageSquare, Settings, Compass, Star, Map, Bell, User as UserIcon, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import DriverDashboard from './DriverDashboard';
 
@@ -13,15 +13,20 @@ export default function DashboardLayout({
   passengerView: React.ReactNode 
 }) {
   const [role, setRole] = useState<'passenger' | 'driver'>('passenger');
+  const [profile, setProfile] = useState<any>(null);
   const router = useRouter();
 
-  // Check if user is logged in
   useEffect(() => {
     async function checkUser() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         router.push('/login');
+        return;
       }
+
+      // Fetch profile data for the header
+      const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+      if (data) setProfile(data);
     }
     checkUser();
   }, [router]);
@@ -30,12 +35,12 @@ export default function DashboardLayout({
     <div className="flex min-h-screen bg-[#f8f9fa] font-sans">
       
       {/* SIDEBAR */}
-      <aside className="w-64 bg-[#0a3622] text-white p-6 flex flex-col">
+      <aside className="w-64 bg-[#0a3622] text-white p-6 flex flex-col border-r border-[#144a31]">
         <div className="flex items-center gap-2 mb-8">
           <div className="bg-lime-400 p-1.5 rounded-md flex items-center justify-center">
             <Compass size={20} className="text-[#0a3622]" />
           </div>
-          <h1 className="text-2xl font-bold">LiftClub</h1>
+          <h1 className="text-2xl font-bold tracking-tight">LiftClub</h1>
         </div>
         
         {/* TOGGLE */}
@@ -56,7 +61,8 @@ export default function DashboardLayout({
 
         {/* NAV LINKS */}
         <nav className="space-y-1 flex-1">
-          {/* Overview is always visible */}
+          <p className="text-xs font-bold text-gray-400 mb-2 px-4 uppercase tracking-wider">Workspace</p>
+          
           <Link href="/" className="flex items-center gap-3 bg-[#144a31] text-lime-400 px-4 py-3 rounded-lg font-medium">
             <HomeIcon size={18} /> Overview
           </Link>
@@ -81,27 +87,24 @@ export default function DashboardLayout({
           )}
 
           {/* ALWAYS VISIBLE LINKS */}
-          <Link href="/messages" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
-            <MessageSquare size={18} /> Messages
+          <Link href="/messages" className="flex items-center justify-between text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
+            <div className="flex items-center gap-3">
+              <MessageSquare size={18} /> Messages
+            </div>
+            <span className="bg-lime-400 text-[#0a3622] text-xs font-bold px-2 py-0.5 rounded-full">2</span>
           </Link>
+          
           <Link href="/profile" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
-            <Settings size={18} /> Profile / Settings
+            <UserIcon size={18} /> Profile
+          </Link>
+
+          <Link href="/settings" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
+            <Settings size={18} /> Settings
           </Link>
         </nav>
 
-        {/* LOGOUT BUTTON */}
-        <button 
-          onClick={async () => {
-            await supabase.auth.signOut();
-            router.push('/login');
-          }}
-          className="mt-4 text-gray-400 hover:text-white text-sm font-bold transition text-left px-4 py-2 hover:bg-[#144a31] rounded-lg"
-        >
-          Log out
-        </button>
-
         {/* SAFETY BANNER */}
-        <div className="mt-4 bg-[#144a31] p-4 rounded-xl border border-[#1c5c3f]">
+        <div className="mt-4 bg-[#144a31] p-4 rounded-xl border border-[#1c5c3f] mb-4">
           <div className="bg-lime-400 w-8 h-8 rounded-full flex items-center justify-center mb-3">
              <Star size={16} className="text-[#0a3622]" />
           </div>
@@ -111,11 +114,51 @@ export default function DashboardLayout({
             Safety centre →
           </a>
         </div>
+
+        {/* LOGOUT BUTTON */}
+        <button 
+          onClick={async () => {
+            await supabase.auth.signOut();
+            router.push('/login');
+          }}
+          className="w-full bg-[#144a31] hover:bg-[#1c5c3f] text-gray-300 hover:text-white font-bold transition flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-[#1c5c3f]"
+        >
+          <LogOut size={16} /> Log out
+        </button>
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 p-10">
-        {role === 'passenger' ? passengerView : <DriverDashboard />}
+      <main className="flex-1 flex flex-col h-screen overflow-y-auto bg-[#f8f9fa]">
+        
+        {/* DYNAMIC HEADER BASED ON ROLE */}
+        <header className="px-10 py-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="Profile" className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-[#0a3622] text-white flex items-center justify-center shadow-sm">
+                 <UserIcon size={24} />
+              </div>
+            )}
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                {role === 'passenger' ? 'Passenger Workspace' : 'Driver Workspace'}
+              </p>
+              <h2 className="text-3xl font-bold text-gray-900 leading-tight">
+                {role === 'passenger' ? `Good morning, ${profile?.full_name?.split(' ')[0] || 'there'}` : `Welcome back, ${profile?.full_name?.split(' ')[0] || 'Driver'}`}
+              </h2>
+            </div>
+          </div>
+          
+          <button className="p-3 text-gray-400 hover:text-gray-900 bg-white rounded-full border border-gray-200 shadow-sm">
+            <Bell size={20} />
+          </button>
+        </header>
+
+        {/* PAGE CONTENT */}
+        <div className="px-10 pb-10 flex-1">
+          {role === 'passenger' ? passengerView : <DriverDashboard />}
+        </div>
       </main>
       
     </div>
