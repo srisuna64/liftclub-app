@@ -115,7 +115,30 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
   return (
     <div className="max-w-6xl mx-auto">
       
-      {/* NEW SEARCH SECTION (Matching Screenshot) */}
+      {/* HEADER */}
+      <header className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="Profile" className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-[#0a3622] text-white flex items-center justify-center shadow-sm">
+               <UserIcon size={24} />
+            </div>
+          )}
+          <div>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Passenger Workspace</p>
+            <h2 className="text-3xl font-bold text-gray-900 leading-tight">
+              Good morning, {profile?.full_name?.split(' ')[0] || 'there'}
+            </h2>
+          </div>
+        </div>
+        
+        <button className="p-3 text-gray-400 hover:text-gray-900 bg-white rounded-full border border-gray-200 shadow-sm">
+          <Bell size={20} />
+        </button>
+      </header>
+
+      {/* SEARCH SECTION */}
       <div className="bg-[#0a3622] rounded-3xl p-10 mb-8 relative overflow-hidden shadow-lg">
         <span className="bg-lime-400 text-[#0a3622] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
           Plan your next lift
@@ -160,18 +183,6 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
 export default function Home({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; date?: string }> }) {
   return (
     <DashboardLayout 
-      header={
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white shadow-sm overflow-hidden flex items-center justify-center">
-             {/* We will use a generic avatar here for the header, or fetch it server side */}
-             <UserIcon size={20} className="text-gray-500" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Passenger Workspace</p>
-            <h2 className="text-2xl font-bold text-gray-900 leading-tight">Good morning</h2>
-          </div>
-        </div>
-      }
       passengerView={
         <Suspense fallback={<div className="p-10">Loading dashboard...</div>}>
           <PassengerView searchParams={searchParams} />
