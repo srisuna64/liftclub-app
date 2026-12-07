@@ -1,3 +1,4 @@
+import MapView from '@/components/MapView';
 import { Suspense } from 'react';
 import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
@@ -27,14 +28,21 @@ async function TripDetails({ params }: { params: Promise<{ id: string }> }) {
         {trip.origin_station} to {trip.destination_station}
       </p>
 
+      {/* TRIP DETAILS BOX */}
       <div className="space-y-4 mb-8 bg-gray-50 p-6 rounded-2xl">
         <p><strong>Departure:</strong> {new Date(trip.departure_time).toLocaleString()}</p>
         <p><strong>Price:</strong> R{trip.price_per_seat} per seat</p>
         <p><strong>Seats available:</strong> {trip.seats_available}</p>
       </div>
 
-      {/* THIS IS THE CLIENT COMPONENT THAT MAKES THE BUTTON WORK */}
-      <ReserveButton tripId={trip.id} currentSeats={trip.seats_available} />/
+      {/* THE MAP */}
+      <div className="mb-8">
+        <h3 className="text-lg font-bold text-gray-900 mb-3">Route Map</h3>
+        <MapView origin={trip.origin_city} destination={trip.destination_city} />
+      </div>
+
+      {/* RESERVE BUTTON */}
+      <ReserveButton tripId={trip.id} currentSeats={trip.seats_available} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import MapPicker from '@/components/MapPicker';
 
 export default function PublishTrip() {
   const router = useRouter();
@@ -19,6 +20,10 @@ export default function PublishTrip() {
   const [price, setPrice] = useState('350');
   const [seats, setSeats] = useState('4');
   const [dateTime, setDateTime] = useState('');
+  
+  // Map coordinates
+  const [pickupCoords, setPickupCoords] = useState('');
+  const [dropoffCoords, setDropoffCoords] = useState('');
 
   async function handlePublish(e: React.FormEvent) {
     e.preventDefault();
@@ -36,11 +41,13 @@ export default function PublishTrip() {
 
     const { error } = await supabase.from('trips').insert([
       {
-        driver_id: user.id, // Linking the user ID
+        driver_id: user.id,
         origin_city: from,
         origin_station: fromStation,
+        pickup_coords: pickupCoords,
         destination_city: to,
         destination_station: toStation,
+        dropoff_coords: dropoffCoords,
         departure_time: new Date(dateTime).toISOString(),
         price_per_seat: Number(price),
         total_seats: Number(seats),
@@ -110,9 +117,25 @@ export default function PublishTrip() {
             </div>
           </div>
 
-          {errorMsg && <p className="text-red-500 font-bold">{errorMsg}</p>}
+          {/* MAP PICKERS */}
+          <div className="border-t border-gray-100 pt-4 mt-2">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Pinpoint Exact Locations</h3>
+            <p className="text-xs text-gray-500 mb-4">Click on the map to set the exact pickup and drop-off pins.</p>
+            
+            <div className="mb-6">
+              <label className="block text-sm font-bold text-[#0a3622] mb-2">📍 Pickup Location</label>
+              <MapPicker onLocationSelect={(lat, lng) => setPickupCoords(`${lat},${lng}`)} />
+            </div>
 
-          <button type="submit" disabled={loading} className="w-full bg-[#0a3622] text-white font-bold text-lg py-4 rounded-xl hover:bg-[#144a31] transition mt-4">
+            <div>
+              <label className="block text-sm font-bold text-[#0a3622] mb-2">🏁 Drop-off Location</label>
+              <MapPicker onLocationSelect={(lat, lng) => setDropoffCoords(`${lat},${lng}`)} />
+            </div>
+          </div>
+
+          {errorMsg && <p className="text-red-500 font-bold bg-red-50 p-3 rounded-lg">{errorMsg}</p>}
+
+          <button type="submit" disabled={loading} className="w-full bg-[#0a3622] text-white font-bold text-lg py-4 rounded-xl hover:bg-[#144a31] transition mt-6">
             {loading ? 'Publishing...' : 'Publish Trip'}
           </button>
         </form>
