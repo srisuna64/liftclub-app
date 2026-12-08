@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { supabase } from '../lib/supabase';
 import SearchBar from '@/components/SearchBar';
 import Link from 'next/link';
-import { Star, CalendarDays, Map } from 'lucide-react';
+import { Star, CalendarDays, Map, ShieldCheck, MessageSquare, CheckCircle2 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 
 async function TripsList({ from, to }: { from?: string; to?: string }) {
@@ -145,6 +145,28 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
       <Suspense fallback={<p className="text-gray-500">Loading trips from database...</p>}>
         <SearchResultsSection searchParams={searchParams} />
       </Suspense>
+
+      {/* THE NEW SCENIC BANNER */}
+      <div className="mt-12 relative rounded-3xl overflow-hidden shadow-lg h-64 md:h-80">
+        <img 
+          src="https://images.unsplash.com/photo-1549468057-5b7fa1a41d7a?q=80&w=2000&auto=format&fit=crop" 
+          alt="Scenic South African road" 
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-center">
+          <p className="text-lime-400 font-bold tracking-widest text-xs uppercase mb-3">Travel Together. Go Further.</p>
+          <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 max-w-xl leading-tight">
+            Your route, your people,<br /> your way home.
+          </h2>
+          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-200">
+            <span className="flex items-center gap-2"><ShieldCheck size={18} className="text-lime-400"/> ID-verified members</span>
+            <span className="flex items-center gap-2"><Star size={18} className="text-lime-400"/> Trusted ratings</span>
+            <span className="flex items-center gap-2"><MessageSquare size={18} className="text-lime-400"/> In-app support</span>
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }
