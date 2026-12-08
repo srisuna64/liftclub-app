@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Home as HomeIcon, Search, CalendarDays, MessageSquare, Settings, Compass, Star, Map, Bell, User as UserIcon, LogOut } from 'lucide-react';
+import { Home as HomeIcon, Search, CalendarDays, MessageSquare, Settings, Compass, Star, Map, Bell, User as UserIcon, LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import DriverDashboard from './DriverDashboard';
 
@@ -14,7 +14,14 @@ export default function DashboardLayout({
 }) {
   const [role, setRole] = useState<'passenger' | 'driver'>('passenger');
   const [profile, setProfile] = useState<any>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Close mobile menu when navigating
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     async function checkUser() {
@@ -24,7 +31,6 @@ export default function DashboardLayout({
         return;
       }
 
-      // Fetch profile data for the header
       const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
       if (data) setProfile(data);
     }
@@ -34,9 +40,40 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-[#f8f9fa] font-sans">
       
+      {/* MOBILE HEADER (Hamburger Menu) */}
+      <div className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-50 px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="bg-lime-400 p-1.5 rounded-md">
+            <Compass size={20} className="text-[#0a3622]" />
+          </div>
+          <h1 className="text-xl font-bold text-[#0a3622]">LiftClub</h1>
+        </div>
+        <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-gray-600">
+          <Menu size={24} />
+        </button>
+      </div>
+
+      {/* MOBILE SIDEBAR OVERLAY */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-50 md:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       {/* SIDEBAR */}
-      <aside className="w-64 bg-[#0a3622] text-white p-6 flex flex-col border-r border-[#144a31]">
-        <div className="flex items-center gap-2 mb-8">
+      <aside className={`
+        fixed md:static inset-y-0 left-0 z-50 w-64 bg-[#0a3622] text-white p-6 flex flex-col border-r border-[#144a31] h-screen overflow-y-auto transition-transform duration-300
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+      `}>
+        {/* Mobile Close Button */}
+        <div className="md:hidden flex justify-end mb-4">
+          <button onClick={() => setIsMobileMenuOpen(false)} className="text-gray-400 hover:text-white">
+            <X size={24} />
+          </button>
+        </div>
+
+        <div className="hidden md:flex items-center gap-2 mb-8">
           <div className="bg-lime-400 p-1.5 rounded-md flex items-center justify-center">
             <Compass size={20} className="text-[#0a3622]" />
           </div>
@@ -67,7 +104,6 @@ export default function DashboardLayout({
             <HomeIcon size={18} /> Overview
           </Link>
 
-          {/* PASSENGER ONLY LINKS */}
           {role === 'passenger' && (
             <>
               <Link href="/" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
@@ -79,14 +115,12 @@ export default function DashboardLayout({
             </>
           )}
 
-          {/* DRIVER ONLY LINKS */}
           {role === 'driver' && (
             <Link href="/my-trips" className="flex items-center gap-3 text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
               <Map size={18} /> My Trips
             </Link>
           )}
 
-          {/* ALWAYS VISIBLE LINKS */}
           <Link href="/messages" className="flex items-center justify-between text-gray-300 hover:text-white px-4 py-3 rounded-lg transition">
             <div className="flex items-center gap-3">
               <MessageSquare size={18} /> Messages
@@ -128,10 +162,10 @@ export default function DashboardLayout({
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col h-screen overflow-y-auto bg-[#f8f9fa]">
+      <main className="flex-1 flex flex-col h-screen overflow-y-auto bg-[#f8f9fa] w-full md:w-auto pt-16 md:pt-0">
         
-        {/* DYNAMIC HEADER BASED ON ROLE */}
-        <header className="px-10 py-8 flex items-center justify-between">
+        {/* HEADER FOR DESKTOP ONLY */}
+        <header className="hidden md:flex px-10 py-8 items-center justify-between">
           <div className="flex items-center gap-4">
             {profile?.avatar_url ? (
               <img src={profile.avatar_url} alt="Profile" className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" />
@@ -145,7 +179,7 @@ export default function DashboardLayout({
                 {role === 'passenger' ? 'Passenger Workspace' : 'Driver Workspace'}
               </p>
               <h2 className="text-3xl font-bold text-gray-900 leading-tight">
-                {role === 'passenger' ? `Good morning, ${profile?.full_name?.split(' ')[0] || 'there'}` : `Welcome back, ${profile?.full_name?.split(' ')[0] || 'Driver'}`}
+                Hello, {profile?.full_name?.split(' ')[0] || 'there'}
               </h2>
             </div>
           </div>
@@ -156,7 +190,22 @@ export default function DashboardLayout({
         </header>
 
         {/* PAGE CONTENT */}
-        <div className="px-10 pb-10 flex-1">
+        <div className="px-4 py-6 md:px-10 md:pb-10 flex-1">
+          {/* Mobile Header inside content to show greeting */}
+          <div className="md:hidden flex items-center justify-between mb-6">
+             <div>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Passenger Workspace</p>
+                <h2 className="text-2xl font-bold text-gray-900 leading-tight">Hello, {profile?.full_name?.split(' ')[0] || 'there'}</h2>
+             </div>
+             {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#0a3622] text-white flex items-center justify-center shadow-sm">
+                   <UserIcon size={20} />
+                </div>
+              )}
+          </div>
+
           {role === 'passenger' ? passengerView : <DriverDashboard />}
         </div>
       </main>
