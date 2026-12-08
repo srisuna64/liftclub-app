@@ -27,6 +27,7 @@ export default function LocationModal({
     if (!isOpen || !mapRef.current) return;
 
     const initMap = async () => {
+      // 1. Load Leaflet CSS
       if (!document.querySelector('link[href*="leaflet.css"]')) {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
@@ -34,6 +35,7 @@ export default function LocationModal({
         document.head.appendChild(link);
       }
 
+      // 2. Load Leaflet JS
       if (!(window as any).L) {
         await new Promise<void>((resolve) => {
           const script = document.createElement('script');
@@ -46,11 +48,13 @@ export default function LocationModal({
 
       const L = (window as any).L;
       
+      // 3. Cleanup previous map
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
       }
 
+      // 4. Initialize Map
       const map = L.map(mapRef.current).setView([-26.2041, 28.0473], 12);
       mapInstance.current = map;
 
@@ -58,10 +62,11 @@ export default function LocationModal({
         attribution: '&copy; OpenStreetMap contributors'
       }).addTo(map);
 
+      // 5. Add Marker
       const marker = L.marker([-26.2041, 28.0473], { draggable: true }).addTo(map);
       markerInstance.current = marker;
 
-      // Handle Map Clicks
+      // 6. Handle Map Clicks
       map.on('click', async (e: any) => {
         const { lat, lng } = e.latlng;
         marker.setLatLng([lat, lng]);
@@ -73,7 +78,7 @@ export default function LocationModal({
         }
       });
 
-      // Update map when marker is dragged
+      // 7. Handle Marker Drag
       marker.on('dragend', async () => {
          const pos = marker.getLatLng();
          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}`);
@@ -100,7 +105,6 @@ export default function LocationModal({
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
       if (searchQuery.length > 2) {
-        // Fetch suggestions from OpenStreetMap Nominatim API
         try {
           const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${searchQuery}&countrycodes=za&limit=5`);
           const data = await res.json();
@@ -113,12 +117,11 @@ export default function LocationModal({
         setSuggestions([]);
         setShowSuggestions(false);
       }
-    }, 600); // Wait 600ms after user stops typing before searching
+    }, 600);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  // When user clicks a suggestion from the dropdown
   const handleSuggestionClick = (suggestion: any) => {
     setSearchQuery(suggestion.display_name);
     setShowSuggestions(false);
@@ -126,7 +129,6 @@ export default function LocationModal({
     if (mapInstance.current && markerInstance.current) {
       const lat = parseFloat(suggestion.lat);
       const lon = parseFloat(suggestion.lon);
-      
       mapInstance.current.flyTo([lat, lon], 15);
       markerInstance.current.setLatLng([lat, lon]);
     }
@@ -175,6 +177,7 @@ export default function LocationModal({
     <div className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl relative flex flex-col max-h-[90vh]">
         
+        {/* Header */}
         <div className="p-6 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">Select {title}</h2>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition">
@@ -182,7 +185,7 @@ export default function LocationModal({
           </button>
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar & Location Button */}
         <div className="p-4 bg-white z-20 relative border-b border-gray-100">
           <div className="flex gap-2">
             <div className="flex-1 relative">
@@ -239,6 +242,7 @@ export default function LocationModal({
           </div>
         </div>
 
+        {/* Map Container */}
         <div className="relative flex-1 min-h-[400px]">
           {loading && (
              <div className="absolute inset-0 flex items-center justify-center bg-gray-100 z-20 font-bold text-gray-500">
@@ -252,6 +256,7 @@ export default function LocationModal({
           />
         </div>
 
+        {/* Footer */}
         <div className="p-6 border-t border-gray-100 flex justify-end gap-4">
           <button onClick={onClose} className="px-6 py-3 font-bold text-gray-500 hover:text-gray-900">
             Cancel

@@ -18,7 +18,7 @@ export default function SettingsPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] p-10 flex justify-center font-sans">
+    <div className="min-h-screen bg-[#f8f9fa] p-6 md:p-10 flex justify-center font-sans">
       <div className="max-w-3xl w-full">
         <Link href="/" className="text-sm text-[#0a3622] font-bold hover:underline mb-6 flex items-center gap-2">
           <ArrowLeft size={16} /> Back to dashboard
@@ -29,7 +29,7 @@ export default function SettingsPage() {
         <div className="bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
           
           {/* Help & Support */}
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
+          <Link href="/settings/help" className="block p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
             <div className="flex items-center gap-4">
               <div className="bg-blue-50 p-3 rounded-xl text-blue-600">
                 <HelpCircle size={24} />
@@ -40,10 +40,10 @@ export default function SettingsPage() {
               </div>
             </div>
             <ChevronRight className="text-gray-400" />
-          </div>
+          </Link>
 
           {/* Language */}
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
+          <Link href="/settings/language" className="block p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
             <div className="flex items-center gap-4">
               <div className="bg-purple-50 p-3 rounded-xl text-purple-600">
                 <Globe size={24} />
@@ -54,10 +54,10 @@ export default function SettingsPage() {
               </div>
             </div>
             <ChevronRight className="text-gray-400" />
-          </div>
+          </Link>
 
           {/* Privacy */}
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
+          <Link href="/settings/privacy" className="block p-6 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
             <div className="flex items-center gap-4">
               <div className="bg-green-50 p-3 rounded-xl text-green-600">
                 <Shield size={24} />
@@ -68,10 +68,10 @@ export default function SettingsPage() {
               </div>
             </div>
             <ChevronRight className="text-gray-400" />
-          </div>
+          </Link>
 
           {/* Payment */}
-          <div className="p-6 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
+          <Link href="/settings/payments" className="block p-6 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition">
             <div className="flex items-center gap-4">
               <div className="bg-orange-50 p-3 rounded-xl text-orange-600">
                 <CreditCard size={24} />
@@ -82,7 +82,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <ChevronRight className="text-gray-400" />
-          </div>
+          </Link>
 
         </div>
       </div>

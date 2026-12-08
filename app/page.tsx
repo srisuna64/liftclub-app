@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { supabase } from '../lib/supabase';
 import SearchBar from '@/components/SearchBar';
 import Link from 'next/link';
-import { Star, CalendarDays, Map, ShieldCheck, MessageSquare, CheckCircle2 } from 'lucide-react';
+import { Star, CalendarDays, Map, ShieldCheck, MessageSquare } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 
 async function TripsList({ from, to }: { from?: string; to?: string }) {
@@ -63,7 +63,7 @@ async function TripsList({ from, to }: { from?: string; to?: string }) {
                 </div>
               </div>
             </div>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-500 text-right">
               {trip.profiles?.vehicle_make} {trip.profiles?.vehicle_model}
             </span>
           </div>
@@ -96,7 +96,7 @@ async function SearchResultsSection({ searchParams }: { searchParams: Promise<{ 
         <h3 className="text-xl font-bold text-gray-900">
           {from && to ? `Rides from ${from} to ${to}` : 'Popular rides from Gauteng'}
         </h3>
-        <a href="#" className="text-[#0a3622] font-bold text-sm hover:underline">View all rides →</a>
+        <a href="#" className="text-[#0a3622] font-bold text-sm hover:underline whitespace-nowrap ml-4">View all rides →</a>
       </div>
       <TripsList from={from} to={to} />
     </>
@@ -108,20 +108,20 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
     <div className="max-w-6xl mx-auto">
       
       {/* SEARCH SECTION */}
-      <div className="bg-[#0a3622] rounded-3xl p-6 md:p-10 mb-8 relative overflow-hidden shadow-lg">
+      <div className="bg-[#0a3622] rounded-3xl p-5 md:p-10 mb-8 relative overflow-hidden shadow-lg">
         <span className="bg-lime-400 text-[#0a3622] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
           Plan your next lift
         </span>
-        <h3 className="text-white text-3xl md:text-4xl font-bold mt-4 mb-2">Where are you headed?</h3>
+        <h3 className="text-white text-2xl md:text-4xl font-bold mt-4 mb-2">Where are you headed?</h3>
         <p className="text-gray-300 mb-6 md:mb-8 text-sm">Verified long-distance rides across South Africa.</p>
         
         <SearchBar />
       </div>
 
       {/* STATS CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
-          <div className="bg-[#f8f9fa] p-4 rounded-xl text-[#0a3622]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-10">
+        <div className="bg-white p-5 md:p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+          <div className="bg-[#f8f9fa] p-3 md:p-4 rounded-xl text-[#0a3622]">
              <CalendarDays size={24} />
           </div>
           <div>
@@ -130,8 +130,8 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
             <p className="text-xs text-gray-400">Next: 28 June</p>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
-          <div className="bg-[#f8f9fa] p-4 rounded-xl text-[#0a3622]">
+        <div className="bg-white p-5 md:p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+          <div className="bg-[#f8f9fa] p-3 md:p-4 rounded-xl text-[#0a3622]">
              <Map size={24} />
           </div>
           <div>
@@ -146,23 +146,23 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
         <SearchResultsSection searchParams={searchParams} />
       </Suspense>
 
-      {/* THE NEW SCENIC BANNER */}
+      {/* SCENIC BANNER */}
       <div className="mt-12 relative rounded-3xl overflow-hidden shadow-lg h-64 md:h-80">
         <img 
           src="https://images.unsplash.com/photo-1549468057-5b7fa1a41d7a?q=80&w=2000&auto=format&fit=crop" 
-          alt="Scenic South African road" 
-          className="absolute inset-0 w-full h-full object-cover"
+          alt="Highway" 
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-black/40"></div>
-        <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-center">
-          <p className="text-lime-400 font-bold tracking-widest text-xs uppercase mb-3">Travel Together. Go Further.</p>
-          <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 max-w-xl leading-tight">
+        <div className="absolute inset-0 p-6 md:p-12 flex flex-col justify-center">
+          <p className="text-lime-400 font-bold tracking-widest text-[10px] md:text-xs uppercase mb-2 md:mb-3">Travel Together. Go Further.</p>
+          <h2 className="text-2xl md:text-5xl font-bold text-white mb-4 md:mb-6 max-w-xl leading-tight">
             Your route, your people,<br /> your way home.
           </h2>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-200">
-            <span className="flex items-center gap-2"><ShieldCheck size={18} className="text-lime-400"/> ID-verified members</span>
-            <span className="flex items-center gap-2"><Star size={18} className="text-lime-400"/> Trusted ratings</span>
-            <span className="flex items-center gap-2"><MessageSquare size={18} className="text-lime-400"/> In-app support</span>
+          <div className="flex flex-wrap items-center gap-3 md:gap-6 text-xs md:text-sm text-gray-200">
+            <span className="flex items-center gap-1 md:gap-2"><ShieldCheck size={16} className="text-lime-400"/> ID-verified members</span>
+            <span className="flex items-center gap-1 md:gap-2"><Star size={16} className="text-lime-400"/> Trusted ratings</span>
+            <span className="hidden md:flex items-center gap-2"><MessageSquare size={18} className="text-lime-400"/> In-app support</span>
           </div>
         </div>
       </div>
