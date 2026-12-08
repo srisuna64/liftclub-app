@@ -22,7 +22,7 @@ async function TripsList({ from, to }: { from?: string; to?: string }) {
   const { data: trips, error } = await query;
 
   if (error) return <div className="text-red-500">Error loading data: {error.message}</div>;
-  if (!trips || trips.length === 0) return <p className="text-gray-500">No trips found matching your search.</p>;
+  if (!trips || trips.length === 0) return <p className="text-gray-500 p-4 bg-white rounded-xl border border-gray-200">No trips found matching your search.</p>;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -118,7 +118,14 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
         <SearchBar />
       </div>
 
-      {/* STATS CARDS */}
+      {/* 1. SEARCH RESULTS MOVE HERE (Right below the search box) */}
+      <div className="mb-12">
+        <Suspense fallback={<p className="text-gray-500">Loading trips from database...</p>}>
+          <SearchResultsSection searchParams={searchParams} />
+        </Suspense>
+      </div>
+
+      {/* 2. STATS CARDS MOVE HERE (Below the rides) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-10">
         <div className="bg-white p-5 md:p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
           <div className="bg-[#f8f9fa] p-3 md:p-4 rounded-xl text-[#0a3622]">
@@ -141,10 +148,6 @@ async function PassengerView({ searchParams }: { searchParams: Promise<{ from?: 
           </div>
         </div>
       </div>
-
-      <Suspense fallback={<p className="text-gray-500">Loading trips from database...</p>}>
-        <SearchResultsSection searchParams={searchParams} />
-      </Suspense>
 
       {/* SCENIC BANNER */}
       <div className="mt-12 relative rounded-3xl overflow-hidden shadow-lg h-64 md:h-80">
